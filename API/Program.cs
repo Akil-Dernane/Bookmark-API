@@ -1,4 +1,6 @@
-
+using API.DependencyInjection;
+using Application.DependencyInjection;
+using Infrastructure.DependencyInjection;
 namespace API
 {
     public class Program
@@ -7,7 +9,16 @@ namespace API
         {
             var builder = WebApplication.CreateBuilder(args);
 
+            builder.Host.UseDefaultServiceProvider((context, options) =>
+            {
+                options.ValidateScopes = true;
+                options.ValidateOnBuild = true;
+            });
+
             // Add services to the container.
+            builder.Services.AddApplication();
+            builder.Services.AddInfrastructure();
+            builder.Services.AddApi();
 
             builder.Services.AddControllers();
             // Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
