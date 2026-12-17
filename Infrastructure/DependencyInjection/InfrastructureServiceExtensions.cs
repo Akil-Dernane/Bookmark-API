@@ -1,5 +1,9 @@
 ﻿
+using Application.Abstractions.Persistence;
+using Application.Abstractions.Time;
 using Infrastructure.Persistence;
+using Infrastructure.Persistence.Repositories;
+using Infrastructure.Time;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
@@ -16,6 +20,12 @@ namespace Infrastructure.DependencyInjection
 
             services.AddDbContext<BookmarkDbContext>(options =>
                 options.UseNpgsql(connectionString));
+
+
+            services.AddSingleton<IClock, SystemClock>();
+            services.AddScoped<IUnitOfWork, UnitOfWork>();
+
+            services.AddScoped<ICollectionRepository, CollectionRepository>();
 
             return services;
         }
