@@ -14,10 +14,4 @@
     <ProjectReference Include="..\Domain\Domain.csproj" />
   </ItemGroup>
 
-  <ItemGroup>
-    <Folder Include="Abstractions\Time\" />
-    <Folder Include="Abstractions\Persistence\" />
-    <Folder Include="Features\" />
-  </ItemGroup>
-
 </Project>
