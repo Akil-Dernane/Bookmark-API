@@ -1,4 +1,6 @@
 ﻿using Application.Features.Collections.CreateCollection;
+using Application.Features.Collections.GetCollection;
+using Application.Features.Collections.ListCollections;
 using Microsoft.Extensions.DependencyInjection;
 namespace Application.DependencyInjection
 {
@@ -8,6 +10,10 @@ namespace Application.DependencyInjection
         {
             services.AddScoped<CreateCollectionHandler>();
             services.AddScoped<CreateCollectionValidator>();
+
+
+            services.AddScoped<GetCollectionHandler>();
+            services.AddScoped<ListCollectionsHandler>();
 
             return services;
         }

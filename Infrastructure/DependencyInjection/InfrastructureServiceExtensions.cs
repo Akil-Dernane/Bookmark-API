@@ -1,7 +1,9 @@
 ﻿
 using Application.Abstractions.Persistence;
+using Application.Abstractions.Queries;
 using Application.Abstractions.Time;
 using Infrastructure.Persistence;
+using Infrastructure.Persistence.Queries;
 using Infrastructure.Persistence.Repositories;
 using Infrastructure.Time;
 using Microsoft.EntityFrameworkCore;
@@ -26,6 +28,8 @@ namespace Infrastructure.DependencyInjection
             services.AddScoped<IUnitOfWork, UnitOfWork>();
 
             services.AddScoped<ICollectionRepository, CollectionRepository>();
+
+            services.AddScoped<ICollectionQueries, CollectionQueries>();
 
             return services;
         }
