@@ -1,7 +1,10 @@
-﻿using Application.Common.Models;
+﻿using API.Contracts.Collections;
+using Application.Common.Models;
 using Application.Features.Collections.CreateCollection;
+using Application.Features.Collections.DeleteCollection;
 using Application.Features.Collections.GetCollection;
 using Application.Features.Collections.ListCollections;
+using Application.Features.Collections.UpdateCollection;
 using Microsoft.AspNetCore.Mvc;
 
 namespace API.Controllers
@@ -11,13 +14,15 @@ namespace API.Controllers
     public class CollectionsController(
         CreateCollectionHandler createCollectionHandler,
         GetCollectionHandler getCollectionHandler,
-        ListCollectionsHandler listCollectionsHandler) 
+        ListCollectionsHandler listCollectionsHandler,
+        UpdateCollectionHandler updateCollectionHandler,
+        DeleteCollectionHandler deleteCollectionHandler) 
         : ControllerBase
     {
         [HttpPost]
-        public async Task<IActionResult> CreateCollection(CreateCollectionCommand command, CancellationToken ct = default)
+        public async Task<IActionResult> CreateCollection(CreateCollectionRequest request, CancellationToken ct = default)
         {
-            Guid collectionId = await createCollectionHandler.Handle(command, ct);
+            Guid collectionId = await createCollectionHandler.Handle(new CreateCollectionCommand(request.Name, request.Description), ct);
 
             return Created($"/api/collections/{collectionId}", collectionId);
         }
@@ -35,6 +40,30 @@ namespace API.Controllers
             CancellationToken ct = default)
         {
             return await listCollectionsHandler.Handle(new ListCollectionsQuery(pageNumber, pageSize), ct);
+        }
+
+        [HttpPut("{id:guid}")]
+        public async Task<IActionResult> UpdateCollection(
+            Guid id,
+            [FromBody] UpdateCollectionRequest request,
+            CancellationToken ct = default)
+        {
+            await updateCollectionHandler.Handle(
+                new UpdateCollectionCommand(id, request.Name, request.Description),
+                ct);
+
+            return Ok();
+        }
+
+        [HttpDelete("{id:guid}")]
+        public async Task<IActionResult> DeleteCollection(
+            Guid id,
+            CancellationToken ct = default)
+        {
+            await deleteCollectionHandler.Handle(
+                new DeleteCollectionCommand(id), ct);
+
+            return NoContent();
         }
     }
 }

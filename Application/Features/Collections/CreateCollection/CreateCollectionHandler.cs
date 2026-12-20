@@ -1,5 +1,6 @@
 ﻿using Application.Abstractions.Persistence;
 using Application.Abstractions.Time;
+using Application.Common.Exceptions;
 using Domain.Entities;
 
 namespace Application.Features.Collections.CreateCollection
@@ -15,11 +16,11 @@ namespace Application.Features.Collections.CreateCollection
         {
 
             if (!validator.Validate(command.Name)) 
-                throw new ArgumentException("The collection name is required and must not exceed 100 characters");
+                throw new ValidationException("The collection name is required and must not exceed 100 characters");
 
             var normalizedName = command.Name.Trim();
             if (await collectionRepository.ExistsByNameAsync(normalizedName, ct))
-                throw new InvalidOperationException("A collection with this name already exists.");
+                throw new ConflictException("A collection with this name already exists.");
 
             var collection = new Collection(normalizedName, clock.UtcNow, command.Description);
 
