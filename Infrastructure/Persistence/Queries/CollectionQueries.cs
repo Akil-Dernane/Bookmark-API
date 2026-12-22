@@ -9,6 +9,11 @@ namespace Infrastructure.Persistence.Queries
     public class CollectionQueries(BookmarkDbContext dbContext) 
         : ICollectionQueries
     {
+        public async Task<bool> ExistsByIdAsync(Guid id, CancellationToken ct = default)
+        {
+            return await dbContext.Collections.AnyAsync(c => c.Id == id);
+        }
+
         public async Task<PagedResult<CollectionDto>> GetAllAsync(int pageNumber, int pageSize, CancellationToken ct = default)
         {
             IQueryable<Collection> query = dbContext.Collections

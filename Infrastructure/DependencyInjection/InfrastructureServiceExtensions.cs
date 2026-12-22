@@ -28,8 +28,10 @@ namespace Infrastructure.DependencyInjection
             services.AddScoped<IUnitOfWork, UnitOfWork>();
 
             services.AddScoped<ICollectionRepository, CollectionRepository>();
-
             services.AddScoped<ICollectionQueries, CollectionQueries>();
+
+            services.AddScoped<IBookmarkRepository, BookmarkRepository>();
+            services.AddScoped<IBookmarkQueries, BookmarkQueries>();
 
             return services;
         }

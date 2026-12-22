@@ -1,0 +1,42 @@
+﻿using API.Contracts.bookmarks;
+using Application.Features.Bookmarks.DeleteBookmark;
+using Application.Features.Bookmarks.DTOs;
+using Application.Features.Bookmarks.GetBookmarkById;
+using Application.Features.Bookmarks.UpdateBookmark;
+using Microsoft.AspNetCore.Mvc;
+
+namespace API.Controllers
+{
+    [ApiController]
+    [Route("api/bookmarks")]
+    public class BookmarksController(
+        GetBookmarkByIdHandler getBookmarkByIdHandler,
+        UpdateBookmarkHandler updateBookmarkHandler,
+        DeleteBookmarkHandler deleteBookmarkHandler) 
+        : ControllerBase
+    {
+        [HttpGet("{id:guid}")]
+        public async Task<ActionResult<BookmarkDto>> GetById(Guid id, CancellationToken ct = default)
+        {
+            return await getBookmarkByIdHandler.Handle(new GetBookmarkByIdQuery(id), ct);
+        }
+
+        [HttpPut("{id:guid}")]
+        public async Task<IActionResult> UpdateBookmark(Guid id, UpdateBookmarkRequest request, CancellationToken ct = default)
+        {
+            await updateBookmarkHandler.Handle(new UpdateBookmarkCommand(id, request.Title!, request.Url!, request.Note), ct);
+
+            return NoContent();
+        }
+
+        [HttpDelete("{id:guid}")]
+        public async Task<IActionResult> DeleteBookmark(Guid id, CancellationToken ct = default)
+        {
+            await deleteBookmarkHandler.Handle(new DeleteBookmarkCommand(id), ct);
+
+            return NoContent();
+        }
+
+
+    }
+}

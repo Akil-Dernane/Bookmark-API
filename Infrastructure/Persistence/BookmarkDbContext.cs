@@ -8,6 +8,7 @@ namespace Infrastructure.Persistence
         {
         }
         public DbSet<Collection> Collections { get; private set; }
+        public DbSet<Bookmark> Bookmarks { get; private set; }
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
