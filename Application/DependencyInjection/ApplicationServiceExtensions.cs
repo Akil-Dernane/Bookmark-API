@@ -1,4 +1,8 @@
-﻿using Application.Features.Collections.CreateCollection;
+﻿using Application.Features.Bookmarks.CreateBookmark;
+using Application.Features.Bookmarks.DeleteBookmark;
+using Application.Features.Bookmarks.GetBookmarkById;
+using Application.Features.Bookmarks.UpdateBookmark;
+using Application.Features.Collections.CreateCollection;
 using Application.Features.Collections.DeleteCollection;
 using Application.Features.Collections.GetCollection;
 using Application.Features.Collections.ListCollections;
@@ -19,6 +23,11 @@ namespace Application.DependencyInjection
 
             services.AddScoped<UpdateCollectionHandler>();
             services.AddScoped<DeleteCollectionHandler>();
+
+            services.AddScoped<CreateBookmarkHandler>();
+            services.AddScoped<GetBookmarkByIdHandler>();
+            services.AddScoped<UpdateBookmarkHandler>();
+            services.AddScoped<DeleteBookmarkHandler>();
 
             return services;
         }

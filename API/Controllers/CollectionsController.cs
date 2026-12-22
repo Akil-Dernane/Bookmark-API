@@ -1,10 +1,13 @@
-﻿using API.Contracts.Collections;
+﻿using API.Contracts.bookmarks;
+using API.Contracts.Collections;
 using Application.Common.Models;
+using Application.Features.Bookmarks.CreateBookmark;
 using Application.Features.Collections.CreateCollection;
 using Application.Features.Collections.DeleteCollection;
 using Application.Features.Collections.GetCollection;
 using Application.Features.Collections.ListCollections;
 using Application.Features.Collections.UpdateCollection;
+using Domain.Entities;
 using Microsoft.AspNetCore.Mvc;
 
 namespace API.Controllers
@@ -16,7 +19,8 @@ namespace API.Controllers
         GetCollectionHandler getCollectionHandler,
         ListCollectionsHandler listCollectionsHandler,
         UpdateCollectionHandler updateCollectionHandler,
-        DeleteCollectionHandler deleteCollectionHandler) 
+        DeleteCollectionHandler deleteCollectionHandler,
+        CreateBookmarkHandler createBookmarkHandler)
         : ControllerBase
     {
         [HttpPost]
@@ -24,7 +28,10 @@ namespace API.Controllers
         {
             Guid collectionId = await createCollectionHandler.Handle(new CreateCollectionCommand(request.Name, request.Description), ct);
 
-            return Created($"/api/collections/{collectionId}", collectionId);
+            return CreatedAtAction(
+                nameof(GetCollectionById),
+                new { id = collectionId },
+                new { id = collectionId });
         }
 
         [HttpGet("{id:guid}")]
@@ -64,6 +71,19 @@ namespace API.Controllers
                 new DeleteCollectionCommand(id), ct);
 
             return NoContent();
+        }
+
+        [HttpPost("{collectionId:guid}/bookmarks")]
+        public async Task<ActionResult<Guid>> CreateBookmark(Guid collectionId, CreateBookmarkRequest request, CancellationToken ct = default)
+        {
+            var bookmarkId = await createBookmarkHandler
+                .Handle(new CreateBookmarkCommand(collectionId, request.Title!, request.Url!, request.Note), ct);
+
+            return CreatedAtAction(
+                nameof(BookmarksController.GetById),
+                "Bookmarks",
+                new { id = bookmarkId },
+                new { id = bookmarkId });
         }
     }
 }

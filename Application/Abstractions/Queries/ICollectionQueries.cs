@@ -7,5 +7,7 @@ namespace Application.Abstractions.Queries
         Task<CollectionDto?> GetByIdAsync(Guid id, CancellationToken ct = default);
 
         Task<PagedResult<CollectionDto>> GetAllAsync(int pageNumber, int pageSize, CancellationToken ct = default);
+
+        Task<bool> ExistsByIdAsync(Guid id, CancellationToken ct = default);
     }
 }
