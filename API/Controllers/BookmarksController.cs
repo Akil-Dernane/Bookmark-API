@@ -1,7 +1,9 @@
 ﻿using API.Contracts.bookmarks;
+using Application.Common.Models;
 using Application.Features.Bookmarks.DeleteBookmark;
 using Application.Features.Bookmarks.DTOs;
 using Application.Features.Bookmarks.GetBookmarkById;
+using Application.Features.Bookmarks.ListBookmarks;
 using Application.Features.Bookmarks.UpdateBookmark;
 using Microsoft.AspNetCore.Mvc;
 
@@ -12,7 +14,8 @@ namespace API.Controllers
     public class BookmarksController(
         GetBookmarkByIdHandler getBookmarkByIdHandler,
         UpdateBookmarkHandler updateBookmarkHandler,
-        DeleteBookmarkHandler deleteBookmarkHandler) 
+        DeleteBookmarkHandler deleteBookmarkHandler,
+        ListBookmarksHandler listBookmarksHandler)
         : ControllerBase
     {
         [HttpGet("{id:guid}")]
@@ -37,6 +40,22 @@ namespace API.Controllers
             return NoContent();
         }
 
+        [HttpGet]
+        public async Task<ActionResult<PagedResult<BookmarkDto>>> GetAll(
+            [FromQuery] ListBookmarksRequest request,
+            CancellationToken ct = default)
+        {
+            var query = new ListBookmarksQuery(
+                request.PageNumber,
+                request.PageSize,
+                request.CollectionId,
+                request.FavoritesOnly,
+                request.SearchTerm);
+
+            var result = await listBookmarksHandler.Handle(query, ct);
+
+            return Ok(result);
+        }
 
     }
 }
