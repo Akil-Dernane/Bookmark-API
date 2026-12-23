@@ -6,6 +6,7 @@ using Application.Features.Collections.CreateCollection;
 using Application.Features.Collections.DeleteCollection;
 using Application.Features.Collections.GetCollection;
 using Application.Features.Collections.ListCollections;
+using Application.Features.Collections.MergeCollections;
 using Application.Features.Collections.UpdateCollection;
 using Domain.Entities;
 using Microsoft.AspNetCore.Mvc;
@@ -20,7 +21,8 @@ namespace API.Controllers
         ListCollectionsHandler listCollectionsHandler,
         UpdateCollectionHandler updateCollectionHandler,
         DeleteCollectionHandler deleteCollectionHandler,
-        CreateBookmarkHandler createBookmarkHandler)
+        CreateBookmarkHandler createBookmarkHandler,
+        MergeCollectionsHandler mergeCollectionsHandler)
         : ControllerBase
     {
         [HttpPost]
@@ -84,6 +86,16 @@ namespace API.Controllers
                 "Bookmarks",
                 new { id = bookmarkId },
                 new { id = bookmarkId });
+        }
+
+        [HttpPost("{targetId:guid}/merge/{sourceId:guid}")]
+        public async Task<IActionResult> Merge(Guid targetId, Guid sourceId, CancellationToken ct)
+        {
+            var command = new MergeCollectionsCommand(targetId, sourceId);
+
+            var movedCount = await mergeCollectionsHandler.Handle(command, ct);
+
+            return Ok(movedCount);
         }
     }
 }
