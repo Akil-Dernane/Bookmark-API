@@ -27,9 +27,25 @@ namespace Infrastructure.Persistence.Repositories
                 ct);
         }
 
+        public async Task<List<Bookmark>> GetByCollectionIdAsync(Guid collectionId, CancellationToken ct = default)
+        {
+            return await dbContext.Bookmarks
+                .Where(b => b.CollectionId == collectionId)
+                .ToListAsync(ct);
+        }
+
         public async Task<Bookmark?> GetByIdAsync(Guid id, CancellationToken ct = default)
         {
             return await dbContext.Bookmarks.FirstOrDefaultAsync(b => b.Id == id, ct);
+        }
+
+        public async Task<bool> HasAnyUrlAsync(Guid collectionId, IEnumerable<string> normalizedUrls, CancellationToken ct = default)
+        {
+            var urls = normalizedUrls.ToArray();
+
+            return await dbContext.Bookmarks
+                .Where(b => b.CollectionId == collectionId)
+                .AnyAsync(b => urls.Contains(b.NormalizedUrl), ct);
         }
     }
 }

@@ -11,5 +11,9 @@ namespace Application.Abstractions.Persistence
         Task<bool> ExistsByUrlAsync(Guid collectionId, string normalizedUrl, Guid? excludeBookmarkId = null, CancellationToken ct = default);
 
         Task DeleteAsync(Bookmark bookmark, CancellationToken ct = default);
+
+        Task<List<Bookmark>> GetByCollectionIdAsync(Guid collectionId, CancellationToken ct = default);
+
+        Task<bool> HasAnyUrlAsync(Guid collectionId, IEnumerable<string> normalizedUrls, CancellationToken ct = default);
     }
 }
