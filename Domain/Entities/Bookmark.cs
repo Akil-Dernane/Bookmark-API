@@ -59,6 +59,13 @@ namespace Domain.Entities
             IsFavorite = false;
         }
 
+        public void MoveTo(Guid collectionId)
+        {
+            ValidateCollectionId(collectionId);
+
+            CollectionId = collectionId;
+        }
+
         private static void ValidateTitle(string title)
         {
             if (string.IsNullOrWhiteSpace(title))
