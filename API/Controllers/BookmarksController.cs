@@ -2,8 +2,10 @@
 using Application.Common.Models;
 using Application.Features.Bookmarks.DeleteBookmark;
 using Application.Features.Bookmarks.DTOs;
+using Application.Features.Bookmarks.FavoriteBookmark;
 using Application.Features.Bookmarks.GetBookmarkById;
 using Application.Features.Bookmarks.ListBookmarks;
+using Application.Features.Bookmarks.UnfavoriteBookmark;
 using Application.Features.Bookmarks.UpdateBookmark;
 using Microsoft.AspNetCore.Mvc;
 
@@ -15,7 +17,9 @@ namespace API.Controllers
         GetBookmarkByIdHandler getBookmarkByIdHandler,
         UpdateBookmarkHandler updateBookmarkHandler,
         DeleteBookmarkHandler deleteBookmarkHandler,
-        ListBookmarksHandler listBookmarksHandler)
+        ListBookmarksHandler listBookmarksHandler,
+        FavoriteBookmarkHandler favoriteBookmarkHandler,
+        UnfavoriteBookmarkHandler unfavoriteBookmarkHandler)
         : ControllerBase
     {
         [HttpGet("{id:guid}")]
@@ -55,6 +59,22 @@ namespace API.Controllers
             var result = await listBookmarksHandler.Handle(query, ct);
 
             return Ok(result);
+        }
+
+        [HttpPost("{id:guid}/favorite")]
+        public async Task<IActionResult> Favorite(Guid id, CancellationToken ct)
+        {
+            await favoriteBookmarkHandler.Handle(new FavoriteBookmarkCommand(id), ct);
+
+            return NoContent();
+        }
+
+        [HttpDelete("{id:guid}/favorite")]
+        public async Task<IActionResult> Unfavorite(Guid id, CancellationToken ct)
+        {
+            await unfavoriteBookmarkHandler.Handle(new UnfavoriteBookmarkCommand(id), ct);
+
+            return NoContent();
         }
 
     }

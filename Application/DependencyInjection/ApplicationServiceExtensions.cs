@@ -1,7 +1,9 @@
 ﻿using Application.Features.Bookmarks.CreateBookmark;
 using Application.Features.Bookmarks.DeleteBookmark;
+using Application.Features.Bookmarks.FavoriteBookmark;
 using Application.Features.Bookmarks.GetBookmarkById;
 using Application.Features.Bookmarks.ListBookmarks;
+using Application.Features.Bookmarks.UnfavoriteBookmark;
 using Application.Features.Bookmarks.UpdateBookmark;
 using Application.Features.Collections.CreateCollection;
 using Application.Features.Collections.DeleteCollection;
@@ -30,6 +32,8 @@ namespace Application.DependencyInjection
             services.AddScoped<UpdateBookmarkHandler>();
             services.AddScoped<DeleteBookmarkHandler>();
             services.AddScoped<ListBookmarksHandler>();
+            services.AddScoped<FavoriteBookmarkHandler>();
+            services.AddScoped<UnfavoriteBookmarkHandler>();
 
             return services;
         }
