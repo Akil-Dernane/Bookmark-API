@@ -1,0 +1,26 @@
+# Git
+.git
+.gitignore
+
+# Build artifacts
+**/bin/
+**/obj/
+
+# Docker
+Dockerfile
+.dockerignore
+
+# Environment and secrets
+.env
+.env.*
+!.env.example
+
+# Local configuration
+**/appsettings.Local.json
+**/appsettings.Development.json
+**/appsettings.*.json
+
+# IDE
+.vs/
+.vscode/
+.idea/
