@@ -1,4 +1,5 @@
 ﻿using Domain.Exceptions;
+using Domain.Constants;
 namespace Domain.Entities
 {
     public class Collection
@@ -39,14 +40,14 @@ namespace Domain.Entities
             if (string.IsNullOrWhiteSpace(name))
                 throw new InvalidCollectionException("Name is required.");
 
-            if (name.Trim().Length > 100)
-                throw new InvalidCollectionException("Name cannot exceed 100 characters.");
+            if (name.Trim().Length > CollectionConstraints.MaxNameLength)
+                throw new InvalidCollectionException($"Name cannot exceed {CollectionConstraints.MaxNameLength} characters.");
         }
 
         private static void ValidateDescription(string? description)
         {
-            if (description?.Length > 500)
-                throw new InvalidCollectionException("Description cannot exceed 500 characters.");
+            if (description?.Length > CollectionConstraints.MaxDescriptionLength)
+                throw new InvalidCollectionException($"Description cannot exceed {CollectionConstraints.MaxDescriptionLength} characters.");
         }
     }
 }
