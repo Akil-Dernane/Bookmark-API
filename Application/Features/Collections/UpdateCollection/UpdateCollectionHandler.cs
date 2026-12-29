@@ -13,7 +13,7 @@ namespace Application.Features.Collections.UpdateCollection
             var currentCollection = await collectionRepository.GetByIdAsync(command.Id, ct) 
                 ?? throw new NotFoundException($"Collection with Id: {command.Id} was not found");
 
-            if (await collectionRepository.ExistsByNameAsync(command.Name, ct, currentCollection.Id))
+            if (await collectionRepository.ExistsByNameAsync(command.Name, currentCollection.Id, ct: ct))
                 throw new ConflictException("A collection with this name already exists.");
 
             currentCollection.Update(command.Name, command.Description);

@@ -19,7 +19,7 @@ namespace Application.Features.Collections.CreateCollection
                 throw new ValidationException("The collection name is required and must not exceed 100 characters");
 
             var normalizedName = command.Name.Trim();
-            if (await collectionRepository.ExistsByNameAsync(normalizedName, ct))
+            if (await collectionRepository.ExistsByNameAsync(normalizedName, ct: ct))
                 throw new ConflictException("A collection with this name already exists.");
 
             var collection = new Collection(normalizedName, clock.UtcNow, command.Description);
