@@ -35,5 +35,10 @@ namespace Infrastructure.Persistence.Repositories
         {
             return await dbContext.Collections.FirstOrDefaultAsync(c => c.Id == id, ct);
         }
+
+        public async Task<bool> HasBookmarksAsync(Guid collectionId, CancellationToken ct = default)
+        {
+            return await dbContext.Bookmarks.AnyAsync(b => b.CollectionId == collectionId, ct);
+        }
     }
 }

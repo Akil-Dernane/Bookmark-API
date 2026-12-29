@@ -8,6 +8,6 @@ namespace Application.Abstractions.Persistence
         Task<bool> ExistsByNameAsync(string name, CancellationToken ct = default, Guid? excludeCollectionId = null);
         Task<Collection?> GetByIdAsync(Guid id, CancellationToken ct = default);
         Task DeleteAsync(Collection collection, CancellationToken ct = default);
-        //Task<bool> HasBookmarksAsync(Guid collectionId, CancellationToken ct = default);
+        Task<bool> HasBookmarksAsync(Guid collectionId, CancellationToken ct = default);
     }
 }

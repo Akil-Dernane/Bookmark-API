@@ -14,8 +14,8 @@ namespace Application.Features.Collections.DeleteCollection
             var currentCollection = await collectionRepository.GetByIdAsync(command.Id, ct)
                 ?? throw new NotFoundException($"Collection with Id: {command.Id} was not found");
 
-            //if (await collectionRepository.HasBookmarksAsync(currentCollection.Id, ct))
-            //    throw new ConflictException("The collection contains bookmarks");
+            if (await collectionRepository.HasBookmarksAsync(currentCollection.Id, ct))
+                throw new ConflictException("The collection contains bookmarks");
 
             await collectionRepository.DeleteAsync(currentCollection, ct);
 
