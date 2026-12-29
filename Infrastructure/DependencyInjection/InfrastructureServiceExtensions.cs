@@ -20,6 +20,12 @@ namespace Infrastructure.DependencyInjection
         {
             var connectionString = configuration.GetConnectionString("Default");
 
+            if (string.IsNullOrWhiteSpace(connectionString))
+            {
+                throw new InvalidOperationException(
+                    "Connection string 'Default' is missing or empty. Configure it before starting the application.");
+            }
+
             services.AddDbContext<BookmarkDbContext>(options =>
                 options.UseNpgsql(connectionString));
 
