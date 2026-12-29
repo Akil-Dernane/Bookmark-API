@@ -1,4 +1,5 @@
 ﻿using Domain.Entities;
+using Domain.Constants;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 
@@ -12,16 +13,16 @@ namespace Infrastructure.Persistence.Configurations
 
             builder.Property(c => c.Name)
                 .IsRequired()
-                .HasMaxLength(100);
+                .HasMaxLength(CollectionConstraints.MaxNameLength);
 
             builder.Property(c => c.Description)
-                .HasMaxLength(500);
+                .HasMaxLength(CollectionConstraints.MaxDescriptionLength);
 
             builder.Property(c => c.CreatedAt)
                 .IsRequired();
 
             builder.Property<string>("NormalizedName")
-                .HasMaxLength(100)
+                .HasMaxLength(CollectionConstraints.MaxNameLength)
                 .HasComputedColumnSql("lower(\"Name\")", stored: true);
 
             builder.HasIndex("NormalizedName")
