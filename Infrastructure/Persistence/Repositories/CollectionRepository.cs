@@ -2,7 +2,6 @@
 using Application.Abstractions.Persistence;
 using Domain.Entities;
 using Microsoft.EntityFrameworkCore;
-using static Microsoft.EntityFrameworkCore.DbLoggerCategory;
 
 namespace Infrastructure.Persistence.Repositories
 {
@@ -19,7 +18,7 @@ namespace Infrastructure.Persistence.Repositories
             return Task.CompletedTask;
         }
 
-        public async Task<bool> ExistsByNameAsync(string name, CancellationToken ct = default, Guid? excludeCollectionId = null)
+        public async Task<bool> ExistsByNameAsync(string name, Guid? excludeCollectionId = null, CancellationToken ct = default)
         {
             var query = dbContext.Collections.AsQueryable();
 

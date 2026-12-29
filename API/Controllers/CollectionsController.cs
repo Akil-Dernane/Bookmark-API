@@ -60,8 +60,7 @@ namespace API.Controllers
             await updateCollectionHandler.Handle(
                 new UpdateCollectionCommand(id, request.Name, request.Description),
                 ct);
-
-            return Ok();
+            return NoContent();
         }
 
         [HttpDelete("{id:guid}")]
