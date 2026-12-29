@@ -1,4 +1,7 @@
 ﻿using Application.Abstractions.Persistence;
+using Application.Common.Exceptions;
+using Microsoft.EntityFrameworkCore;
+using Npgsql;
 
 namespace Infrastructure.Persistence
 {
@@ -6,7 +9,19 @@ namespace Infrastructure.Persistence
     {
         public async Task SaveChangesAsync(CancellationToken ct = default)
         {
-            await dbContext.SaveChangesAsync(ct);
+            try
+            {
+                await dbContext.SaveChangesAsync(ct);
+            }
+            catch (DbUpdateException ex)
+                when (ex.InnerException is PostgresException
+                {
+                    SqlState: PostgresErrorCodes.UniqueViolation
+                })
+            {
+                throw new ConflictException(
+                    "A record with the same unique value already exists.");
+            }
         }
     }
 }
