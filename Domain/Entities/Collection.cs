@@ -1,4 +1,4 @@
-﻿
+﻿using Domain.Exceptions;
 namespace Domain.Entities
 {
     public class Collection
@@ -15,9 +15,8 @@ namespace Domain.Entities
 
             if (createdAt.Kind != DateTimeKind.Utc)
             {
-                throw new ArgumentException(
-                    "CreatedAt must be a UTC date and time.",
-                    nameof(createdAt));
+                throw new InvalidCollectionException(
+                    "CreatedAt must be a UTC date and time.");
             }
 
             Id = Guid.NewGuid();
@@ -38,16 +37,16 @@ namespace Domain.Entities
         private static void ValidateName(string name)
         {
             if (string.IsNullOrWhiteSpace(name))
-                throw new ArgumentException("Name is required.", nameof(name));
+                throw new InvalidCollectionException("Name is required.");
 
             if (name.Trim().Length > 100)
-                throw new ArgumentException("Name cannot exceed 100 characters.", nameof(name));
+                throw new InvalidCollectionException("Name cannot exceed 100 characters.");
         }
 
         private static void ValidateDescription(string? description)
         {
             if (description?.Length > 500)
-                throw new ArgumentException("Description cannot exceed 500 characters.", nameof(description));
+                throw new InvalidCollectionException("Description cannot exceed 500 characters.");
         }
     }
 }
