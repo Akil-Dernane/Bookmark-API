@@ -21,7 +21,7 @@ services:
         ipv4_address: 172.30.0.4
 
   migrate:
-    image: bookmark-api:test
+    image: bookmark-api:${APP_VERSION:-1.0.0}
     container_name: bookmark-migrate
     entrypoint: ["./efbundle"]
     restart: "no"
@@ -35,7 +35,7 @@ services:
         ipv4_address: 172.30.0.5
 
   api:
-    image: bookmark-api:test
+    image: bookmark-api:${APP_VERSION:-1.0.0}
     build:
       context: .
       dockerfile: Dockerfile
