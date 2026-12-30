@@ -1,0 +1,81 @@
+services:
+  db:
+    image: postgres:18.7
+    container_name: bookmark-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${DB_NAME:?DB_NAME is required}
+      POSTGRES_USER: ${DB_USER:?DB_USER is required}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?DB_PASSWORD is required}
+    volumes:
+      - postgres_data:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+
+    networks:
+      bookmark-network:
+        ipv4_address: 172.30.0.4
+
+  migrate:
+    image: bookmark-api:test
+    container_name: bookmark-migrate
+    entrypoint: ["./efbundle"]
+    restart: "no"
+    environment:
+      ConnectionStrings__Default: "Host=db;Port=5432;Database=${DB_NAME:?DB_NAME is required};Username=${DB_USER:?DB_USER is required};Password=${DB_PASSWORD:?DB_PASSWORD is required}"
+    depends_on:
+      db:
+        condition: service_healthy
+    networks:
+      bookmark-network:
+        ipv4_address: 172.30.0.5
+
+  api:
+    image: bookmark-api:test
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: bookmark-api
+    restart: unless-stopped
+    environment:
+      ASPNETCORE_ENVIRONMENT: Production
+      ASPNETCORE_HTTP_PORTS: 8080
+      ConnectionStrings__Default: "Host=db;Port=5432;Database=${DB_NAME:?DB_NAME is required};Username=${DB_USER:?DB_USER is required};Password=${DB_PASSWORD:?DB_PASSWORD is required}"
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+    networks:
+      bookmark-network:
+        ipv4_address: 172.30.0.3
+
+  proxy:
+    image: caddy:2.11.9-alpine
+    container_name: bookmark-proxy
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    depends_on:
+      api:
+        condition: service_started
+    networks:
+      bookmark-network:
+        ipv4_address: 172.30.0.2
+volumes:
+  postgres_data:
+  caddy_data:
+  caddy_config:
+
+networks:
+  bookmark-network:
+    ipam:
+      config:
+        - subnet: 172.30.0.0/24

@@ -38,6 +38,7 @@ ScaffoldingReadMe.txt
 
 # dotenv environment variables file
 .env
+!.env.example
 
 # Others
 ~$*
@@ -60,3 +61,5 @@ nunit-*.xml
 .vs/
 *.user
 *.suo
+
+efbundle
