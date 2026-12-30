@@ -24,3 +24,6 @@ Dockerfile
 .vs/
 .vscode/
 .idea/
+
+# Generated migration bundle
+efbundle
