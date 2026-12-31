@@ -1,0 +1,743 @@
+
+@baseUrl = https://localhost
+@contentType = application/json
+
+### ==========================================
+### COLLECTIONS
+### ==========================================
+
+### 1. Create a collection
+# Expected: 201 Created
+# Response: { "id": "<guid>" }
+# Save the returned ID for subsequent requests.
+
+# @name createCollection
+POST {{baseUrl}}/api/collections
+Content-Type: {{contentType}}
+
+{
+  "name": "HTTP Acceptance Collection",
+  "description": "Collection used for API acceptance scenarios"
+}
+
+###
+
+### 2. Get collection by ID
+# Expected: 200 OK
+# Response: CollectionDto
+
+@collectionId = {{createCollection.response.body.$.id}}
+
+GET {{baseUrl}}/api/collections/{{collectionId}}
+
+###
+
+### 3. List collections
+# Expected: 200 OK
+# Response: PagedResult<CollectionDto>
+
+GET {{baseUrl}}/api/collections?pageNumber=1&pageSize=10
+
+###
+
+### 4. Update collection
+# Expected: 204 No Content
+
+PUT {{baseUrl}}/api/collections/{{collectionId}}
+Content-Type: {{contentType}}
+
+{
+  "name": "HTTP Acceptance Collection Updated",
+  "description": "Updated collection description"
+}
+
+###
+
+### 5. Get updated collection
+# Expected: 200 OK
+# Verify the updated name and description.
+
+GET {{baseUrl}}/api/collections/{{collectionId}}
+
+###
+
+### 6. Create a disposable collection for deletion
+# Expected: 201 Created
+
+# @name createDisposableCollection
+POST {{baseUrl}}/api/collections
+Content-Type: {{contentType}}
+
+{
+  "name": "HTTP Acceptance Disposable",
+  "description": "Temporary collection for deletion testing"
+}
+
+###
+
+### 7. Delete empty collection
+# Expected: 204 No Content
+
+@disposableCollectionId = {{createDisposableCollection.response.body.$.id}}
+
+DELETE {{baseUrl}}/api/collections/{{disposableCollectionId}}
+
+###
+
+### 8. Verify deleted collection
+# Expected: 404 Not Found
+
+GET {{baseUrl}}/api/collections/{{disposableCollectionId}}
+
+
+### ==========================================
+### BOOKMARKS — CRUD
+### ==========================================
+
+### 9. Create a bookmark
+# Expected: 201 Created
+# Response: { "id": "<guid>" }
+
+# @name createBookmark
+POST {{baseUrl}}/api/collections/{{collectionId}}/bookmarks
+Content-Type: {{contentType}}
+
+{
+  "title": "ASP.NET Core Documentation",
+  "url": "https://learn.microsoft.com/aspnet/core",
+  "note": "Official ASP.NET Core documentation"
+}
+
+###
+
+### 10. Get bookmark by ID
+# Expected: 200 OK
+# Response: BookmarkDto
+
+@bookmarkId = {{createBookmark.response.body.$.id}}
+
+GET {{baseUrl}}/api/bookmarks/{{bookmarkId}}
+
+###
+
+### 11. List bookmarks
+# Expected: 200 OK
+# Response: PagedResult<BookmarkDto>
+
+GET {{baseUrl}}/api/bookmarks?pageNumber=1&pageSize=20
+
+###
+
+### 12. Update bookmark
+# Expected: 204 No Content
+
+PUT {{baseUrl}}/api/bookmarks/{{bookmarkId}}
+Content-Type: {{contentType}}
+
+{
+  "title": "Updated ASP.NET Core Documentation",
+  "url": "https://learn.microsoft.com/aspnet/core",
+  "note": "Updated bookmark note"
+}
+
+###
+
+### 13. Verify updated bookmark
+# Expected: 200 OK
+# Verify the updated title and note.
+
+GET {{baseUrl}}/api/bookmarks/{{bookmarkId}}
+
+###
+
+### 14. Delete bookmark
+# Expected: 204 No Content
+
+DELETE {{baseUrl}}/api/bookmarks/{{bookmarkId}}
+
+###
+
+### 15. Verify deleted bookmark
+# Expected: 404 Not Found
+
+GET {{baseUrl}}/api/bookmarks/{{bookmarkId}}
+
+
+### ==========================================
+### BOOKMARKS — FAVORITES
+### ==========================================
+
+### 16. Create a bookmark for favorite testing
+# Expected: 201 Created
+
+# @name createFavoriteBookmark
+POST {{baseUrl}}/api/collections/{{collectionId}}/bookmarks
+Content-Type: {{contentType}}
+
+{
+  "title": "Favorite Test Bookmark",
+  "url": "https://example.com/favorite-test",
+  "note": "Bookmark used to test favorite operations"
+}
+
+###
+
+### 17. Favorite the bookmark
+# Expected: 204 No Content
+
+@favoriteBookmarkId = {{createFavoriteBookmark.response.body.$.id}}
+
+POST {{baseUrl}}/api/bookmarks/{{favoriteBookmarkId}}/favorite
+
+###
+
+### 18. Verify bookmark is favorited
+# Expected: 200 OK
+# Verify isFavorite is true.
+
+GET {{baseUrl}}/api/bookmarks/{{favoriteBookmarkId}}
+
+###
+
+### 19. List favorite bookmarks
+# Expected: 200 OK
+# Verify the bookmark appears in the results.
+
+GET {{baseUrl}}/api/bookmarks?pageNumber=1&pageSize=20&favoritesOnly=true
+
+###
+
+### 20. Unfavorite the bookmark
+# Expected: 204 No Content
+
+DELETE {{baseUrl}}/api/bookmarks/{{favoriteBookmarkId}}/favorite
+
+###
+
+### 21. Verify bookmark is no longer favorited
+# Expected: 200 OK
+# Verify isFavorite is false.
+
+GET {{baseUrl}}/api/bookmarks/{{favoriteBookmarkId}}
+
+
+### ==========================================
+### BOOKMARKS — MOVE
+### ==========================================
+
+### 22. Create a source collection
+# Expected: 201 Created
+
+# @name createSourceCollection
+POST {{baseUrl}}/api/collections
+Content-Type: {{contentType}}
+
+{
+  "name": "Move Test Source",
+  "description": "Source collection for move testing"
+}
+
+###
+
+### 23. Create a target collection
+# Expected: 201 Created
+
+# @name createTargetCollection
+POST {{baseUrl}}/api/collections
+Content-Type: {{contentType}}
+
+{
+  "name": "Move Test Target",
+  "description": "Target collection for move testing"
+}
+
+###
+
+### 24. Create a bookmark in the source collection
+# Expected: 201 Created
+
+@sourceCollectionId = {{createSourceCollection.response.body.$.id}}
+@targetCollectionId = {{createTargetCollection.response.body.$.id}}
+
+# @name createMoveBookmark
+POST {{baseUrl}}/api/collections/{{sourceCollectionId}}/bookmarks
+Content-Type: {{contentType}}
+
+{
+  "title": "Bookmark to Move",
+  "url": "https://example.com/move-test",
+  "note": "This bookmark will be moved"
+}
+
+###
+
+### 25. Move bookmark to target collection
+# Expected: 204 No Content
+
+@moveBookmarkId = {{createMoveBookmark.response.body.$.id}}
+
+POST {{baseUrl}}/api/bookmarks/{{moveBookmarkId}}/move
+Content-Type: {{contentType}}
+
+{
+  "targetCollectionId": "{{targetCollectionId}}"
+}
+
+###
+
+### 26. Verify bookmark belongs to target collection
+# Expected: 200 OK
+# Verify collectionId equals targetCollectionId.
+
+GET {{baseUrl}}/api/bookmarks/{{moveBookmarkId}}
+
+###
+
+### 27. Verify source collection is empty
+# Expected: 200 OK
+# Verify the returned items array is empty.
+
+GET {{baseUrl}}/api/bookmarks?pageNumber=1&pageSize=20&collectionId={{sourceCollectionId}}
+
+###
+
+### 28. Verify target collection contains the bookmark
+# Expected: 200 OK
+# Verify the bookmark appears in the returned items.
+
+GET {{baseUrl}}/api/bookmarks?pageNumber=1&pageSize=20&collectionId={{targetCollectionId}}
+
+
+### ==========================================
+### BOOKMARKS — SEARCH, FILTERING & PAGINATION
+### ==========================================
+
+### 29. Create a bookmark matching the search term
+# Expected: 201 Created
+
+# @name createSearchBookmark
+POST {{baseUrl}}/api/collections/{{targetCollectionId}}/bookmarks
+Content-Type: {{contentType}}
+
+{
+  "title": "ASP.NET Core Search Guide",
+  "url": "https://example.com/aspnet-search",
+  "note": "Learn advanced ASP.NET Core techniques"
+}
+
+###
+
+### 30. Create another bookmark that does not match
+# Expected: 201 Created
+
+# @name createNonMatchingBookmark
+POST {{baseUrl}}/api/collections/{{targetCollectionId}}/bookmarks
+Content-Type: {{contentType}}
+
+{
+  "title": "JavaScript Fundamentals",
+  "url": "https://example.com/javascript",
+  "note": "Learn JavaScript basics"
+}
+
+###
+
+### 31. Favorite the matching bookmark
+# Expected: 204 No Content
+
+@searchBookmarkId = {{createSearchBookmark.response.body.$.id}}
+
+POST {{baseUrl}}/api/bookmarks/{{searchBookmarkId}}/favorite
+
+###
+
+### 32. Search by title
+# Expected: 200 OK
+# Verify only matching bookmarks are returned.
+
+GET {{baseUrl}}/api/bookmarks?pageNumber=1&pageSize=20&searchTerm=ASP.NET
+
+###
+
+### 33. Search by note
+# Expected: 200 OK
+# Verify the matching bookmark is returned.
+
+GET {{baseUrl}}/api/bookmarks?pageNumber=1&pageSize=20&searchTerm=advanced
+
+###
+
+### 34. Filter by collection
+# Expected: 200 OK
+# Verify all returned bookmarks belong to targetCollectionId.
+
+GET {{baseUrl}}/api/bookmarks?pageNumber=1&pageSize=20&collectionId={{targetCollectionId}}
+
+###
+
+### 35. Filter by favorites
+# Expected: 200 OK
+# Verify all returned bookmarks are favorites.
+
+GET {{baseUrl}}/api/bookmarks?pageNumber=1&pageSize=20&favoritesOnly=true
+
+###
+
+### 36. Combine search, collection and favorite filters
+# Expected: 200 OK
+# Verify results match all three filters.
+
+GET {{baseUrl}}/api/bookmarks?pageNumber=1&pageSize=20&collectionId={{targetCollectionId}}&favoritesOnly=true&searchTerm=ASP.NET
+
+###
+
+### 37. Test pagination — first page
+# Expected: 200 OK
+# Use a small page size to inspect pagination metadata.
+
+GET {{baseUrl}}/api/bookmarks?pageNumber=1&pageSize=1
+
+###
+
+### 38. Test pagination — second page
+# Expected: 200 OK
+# Verify a different page of results is returned when available.
+
+GET {{baseUrl}}/api/bookmarks?pageNumber=2&pageSize=1
+
+
+### ==========================================
+### COLLECTIONS — SUCCESSFUL MERGE
+### ==========================================
+
+### 39. Create source collection
+# Expected: 201 Created
+
+# @name createMergeSource
+POST {{baseUrl}}/api/collections
+Content-Type: {{contentType}}
+
+{
+  "name": "Merge Source",
+  "description": "Source collection for successful merge"
+}
+
+###
+
+### 40. Create target collection
+# Expected: 201 Created
+
+# @name createMergeTarget
+POST {{baseUrl}}/api/collections
+Content-Type: {{contentType}}
+
+{
+  "name": "Merge Target",
+  "description": "Target collection for successful merge"
+}
+
+###
+
+@mergeSourceId = {{createMergeSource.response.body.$.id}}
+@mergeTargetId = {{createMergeTarget.response.body.$.id}}
+
+### 41. Add bookmark 1 to source
+# Expected: 201 Created
+
+POST {{baseUrl}}/api/collections/{{mergeSourceId}}/bookmarks
+Content-Type: {{contentType}}
+
+{
+  "title": "Source Bookmark 1",
+  "url": "https://example.com/source-1"
+}
+
+###
+
+### 42. Add bookmark 2 to source
+# Expected: 201 Created
+
+POST {{baseUrl}}/api/collections/{{mergeSourceId}}/bookmarks
+Content-Type: {{contentType}}
+
+{
+  "title": "Source Bookmark 2",
+  "url": "https://example.com/source-2"
+}
+
+###
+
+### 43. Add bookmark 3 to source
+# Expected: 201 Created
+
+POST {{baseUrl}}/api/collections/{{mergeSourceId}}/bookmarks
+Content-Type: {{contentType}}
+
+{
+  "title": "Source Bookmark 3",
+  "url": "https://example.com/source-3"
+}
+
+###
+
+### 44. Add bookmark 4 to source
+# Expected: 201 Created
+
+POST {{baseUrl}}/api/collections/{{mergeSourceId}}/bookmarks
+Content-Type: {{contentType}}
+
+{
+  "title": "Source Bookmark 4",
+  "url": "https://example.com/source-4"
+}
+
+###
+
+### 45. Add bookmark 5 to source
+# Expected: 201 Created
+
+POST {{baseUrl}}/api/collections/{{mergeSourceId}}/bookmarks
+Content-Type: {{contentType}}
+
+{
+  "title": "Source Bookmark 5",
+  "url": "https://example.com/source-5"
+}
+
+###
+
+### 46. Add bookmark 1 to target
+# Expected: 201 Created
+
+POST {{baseUrl}}/api/collections/{{mergeTargetId}}/bookmarks
+Content-Type: {{contentType}}
+
+{
+  "title": "Target Bookmark 1",
+  "url": "https://example.com/target-1"
+}
+
+###
+
+### 47. Add bookmark 2 to target
+# Expected: 201 Created
+
+POST {{baseUrl}}/api/collections/{{mergeTargetId}}/bookmarks
+Content-Type: {{contentType}}
+
+{
+  "title": "Target Bookmark 2",
+  "url": "https://example.com/target-2"
+}
+
+###
+
+### 48. Add bookmark 3 to target
+# Expected: 201 Created
+
+POST {{baseUrl}}/api/collections/{{mergeTargetId}}/bookmarks
+Content-Type: {{contentType}}
+
+{
+  "title": "Target Bookmark 3",
+  "url": "https://example.com/target-3"
+}
+
+###
+
+### 49. Merge source into target
+# Expected: 200 OK
+# Response: 5 (number of bookmarks moved)
+
+POST {{baseUrl}}/api/collections/{{mergeTargetId}}/merge/{{mergeSourceId}}
+
+###
+
+### 50. Verify target contains 8 bookmarks
+# Expected: 200 OK
+# Verify totalCount equals 8.
+
+GET {{baseUrl}}/api/bookmarks?pageNumber=1&pageSize=20&collectionId={{mergeTargetId}}
+
+###
+
+### 51. Verify source collection was deleted
+# Expected: 404 Not Found
+
+GET {{baseUrl}}/api/collections/{{mergeSourceId}}
+
+
+### ==========================================
+### COLLECTIONS — ATOMIC MERGE FAILURE
+### ==========================================
+
+### 52. Create source collection
+# Expected: 201 Created
+
+# @name createAtomicSource
+POST {{baseUrl}}/api/collections
+Content-Type: {{contentType}}
+
+{
+  "name": "Atomic Merge Source",
+  "description": "Source collection for atomicity testing"
+}
+
+###
+
+### 53. Create target collection
+# Expected: 201 Created
+
+# @name createAtomicTarget
+POST {{baseUrl}}/api/collections
+Content-Type: {{contentType}}
+
+{
+  "name": "Atomic Merge Target",
+  "description": "Target collection for atomicity testing"
+}
+
+###
+
+@atomicSourceId = {{createAtomicSource.response.body.$.id}}
+@atomicTargetId = {{createAtomicTarget.response.body.$.id}}
+
+### 54. Add a bookmark to target
+# Expected: 201 Created
+
+POST {{baseUrl}}/api/collections/{{atomicTargetId}}/bookmarks
+Content-Type: {{contentType}}
+
+{
+  "title": "Existing Target Bookmark",
+  "url": "https://example.com/atomic-duplicate"
+}
+
+###
+
+### 55. Add a duplicate URL to source
+# Expected: 201 Created
+# The same URL is allowed across different collections.
+
+POST {{baseUrl}}/api/collections/{{atomicSourceId}}/bookmarks
+Content-Type: {{contentType}}
+
+{
+  "title": "Duplicate Source Bookmark",
+  "url": "https://example.com/atomic-duplicate"
+}
+
+###
+
+### 56. Add another unique bookmark to source
+# Expected: 201 Created
+
+POST {{baseUrl}}/api/collections/{{atomicSourceId}}/bookmarks
+Content-Type: {{contentType}}
+
+{
+  "title": "Unique Source Bookmark",
+  "url": "https://example.com/atomic-unique"
+}
+
+###
+
+### 57. Attempt to merge source into target
+# Expected: 409 Conflict
+# The duplicate URL must prevent the entire merge.
+
+POST {{baseUrl}}/api/collections/{{atomicTargetId}}/merge/{{atomicSourceId}}
+
+###
+
+### 58. Verify target still has exactly 1 bookmark
+# Expected: 200 OK
+# Verify totalCount equals 1.
+
+GET {{baseUrl}}/api/bookmarks?pageNumber=1&pageSize=20&collectionId={{atomicTargetId}}
+
+###
+
+### 59. Verify source still has exactly 2 bookmarks
+# Expected: 200 OK
+# Verify totalCount equals 2.
+
+GET {{baseUrl}}/api/bookmarks?pageNumber=1&pageSize=20&collectionId={{atomicSourceId}}
+
+###
+
+### 60. Verify source collection still exists
+# Expected: 200 OK
+
+GET {{baseUrl}}/api/collections/{{atomicSourceId}}
+
+
+### ==========================================
+### BOOKMARKS — URL VALIDATION & DUPLICATES
+### ==========================================
+
+### 61. Create a bookmark with an FTP URL
+# Expected: 400 Bad Request
+# Verify the response contains a URL field validation error.
+
+POST {{baseUrl}}/api/collections/{{collectionId}}/bookmarks
+Content-Type: {{contentType}}
+
+{
+  "title": "Invalid FTP Bookmark",
+  "url": "ftp://example.com/file"
+}
+
+###
+
+### 62. Create a bookmark with invalid text as URL
+# Expected: 400 Bad Request
+# Verify the response contains a URL field validation error.
+
+POST {{baseUrl}}/api/collections/{{collectionId}}/bookmarks
+Content-Type: {{contentType}}
+
+{
+  "title": "Invalid Text Bookmark",
+  "url": "this is not a URL"
+}
+
+###
+
+### 63. Create the original bookmark
+# Expected: 201 Created
+
+# @name createOriginalUrl
+POST {{baseUrl}}/api/collections/{{collectionId}}/bookmarks
+Content-Type: {{contentType}}
+
+{
+  "title": "Original URL",
+  "url": "https://example.com/duplicate-test"
+}
+
+###
+
+### 64. Create duplicate with different letter case
+# Expected: 409 Conflict
+
+POST {{baseUrl}}/api/collections/{{collectionId}}/bookmarks
+Content-Type: {{contentType}}
+
+{
+  "title": "Duplicate URL Case",
+  "url": "https://EXAMPLE.com/duplicate-test"
+}
+
+###
+
+### 65. Create duplicate with trailing slash
+# Expected: 409 Conflict
+
+POST {{baseUrl}}/api/collections/{{collectionId}}/bookmarks
+Content-Type: {{contentType}}
+
+{
+  "title": "Duplicate URL Trailing Slash",
+  "url": "https://example.com/duplicate-test/"
+}
